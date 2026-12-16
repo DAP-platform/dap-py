@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 import os
 import requests
 import sys
@@ -8,6 +9,8 @@ import traceback
 from getpass import getpass
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
+
+logger = logging.getLogger("doe_dap_dl")
 
 
 class BadStatusCodeError(RuntimeError):
@@ -104,9 +107,16 @@ class DAP:
                 self.__print_setup_authentication()
 
     def __print(self, *args, sep="", end="\n", file=None):
+        for arg in args:
+            logger.info("%s", arg)
         if not self._quiet:
             for arg in args:
                 print(arg, sep=sep, end=end, file=file)
+
+    @property
+    def authenticated(self):
+        """Whether an auth token has been created."""
+        return bool(self._auth)
 
     def __create_dirs(self):
         Path(self.save_cert_dir).mkdir(parents=True, exist_ok=True)
@@ -162,7 +172,7 @@ class DAP:
             return False
         return True
 
-    def setup_basic_auth(self):
+    def setup_basic_auth(self, username=None, password=None):
         """Create an auth token without a certificate
 
         Args:
@@ -170,8 +180,10 @@ class DAP:
             password (str, optional): Password, if None it will prompt. Defaults to None.
         """
 
-        username = input("username: ")
-        password = getpass("password: ")
+        if username is None:
+            username = input("username: ")
+        if password is None:
+            password = getpass("password: ")
 
         self.__print(f"Setting up authentication for user {username}...")
 
@@ -185,7 +197,7 @@ class DAP:
         # without a certificate
         # should we try a query? low priority
 
-    def setup_cert_auth(self):
+    def setup_cert_auth(self, username=None, password=None):
         """Given username and password request a cert token and generate a
            certificate
 
@@ -202,8 +214,8 @@ class DAP:
             return True
 
         params = {
-            "username": input("username: "),
-            "password": getpass("password: "),
+            "username": username if username is not None else input("username: "),
+            "password": password if password is not None else getpass("password: "),
         }
 
         self.__print(
@@ -225,7 +237,7 @@ class DAP:
             )
         return valid
 
-    def setup_two_factor_auth(self):
+    def setup_two_factor_auth(self, username=None, password=None, authcode=None):
         """Given a username, password, and 2 factor authentication code,
            generate a certificate with two factor auth permissions
 
@@ -242,9 +254,9 @@ class DAP:
             return True
 
         params = {
-            "username": input("username: "),
-            "password": getpass("password: "),
-            "authcode": getpass("authcode: "),
+            "username": username if username is not None else input("username: "),
+            "password": password if password is not None else getpass("password: "),
+            "authcode": authcode if authcode is not None else getpass("authcode: "),
         }
 
         self.__print(
@@ -335,6 +347,7 @@ class DAP:
         if not self.__check_for_auth(action="search"):
             return
 
+        filter_arg = dict(filter_arg)
         if "livewire" not in self.host_URL:
             filter_arg["latest"] = latest
 

@@ -28,6 +28,12 @@ dependencies = [
     "netcdf4",
 ]
 
+[project.optional-dependencies]
+mcp = ["mcp>=1.9,<2"]  # the MCP server needs Python >= 3.10
+
+[project.scripts]
+doe-dap-mcp = "doe_dap_dl.mcp_server:main"
+
 [project.urls]
 Homepage = "https://github.com/DAP-platform/dap-py"
 

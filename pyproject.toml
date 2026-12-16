@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doe-dap-dl"
+version = "0.6.0"
+description = "Packages for Jupyter Notebook users to interact with data from A2e, Livewire, and the SPP data platform."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "DAP-Platform", email = "dapteam@pnnl.gov" }]
+requires-python = ">=3.7"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Scientific/Engineering",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "requests",
+    "matplotlib",
+    "numpy",
+    "netcdf4",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.9,<2"]  # the MCP server needs Python >= 3.10
+
+[project.scripts]
+doe-dap-mcp = "doe_dap_dl.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/DAP-platform/dap-py"
+
+[tool.setuptools.packages.find]
+exclude = ["docs*", "tests*", "examples*"]

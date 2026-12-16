@@ -431,7 +431,7 @@ class DAP:
         """Return one page of download urls given the order id, cursor and page size"""
         cursor_param = "" if cursor is None else f"&cursor={cursor}"
 
-        # self._print(f"cursor param: {cursor_param}")
+        # self.__print(f"cursor param: {cursor_param}")
 
         response = requests.get(
             f"{self._api_url}/orders/{ID}/urls?page_size={page_size}{cursor_param}",
@@ -534,6 +534,7 @@ class DAP:
 
         if not files:
             self.__print("No files provided.")
+            return
 
         filter = {
             "output": "json",
@@ -703,8 +704,8 @@ class DAP:
         try:
             urls = self.__get_download_urls(ID, page_size=page_size)
         except BadStatusCodeError as e:
-            self._print("Could not get download urls")
-            self._print(e)
+            self.__print("Could not get download urls")
+            self.__print(e)
             return
 
         self.__print("Urls found!")
